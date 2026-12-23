@@ -1,3 +1,5 @@
+import { portfolio } from "@/content/portfolio";
+
 export type ProjectItem = {
   slug: string;
   title: string;
@@ -7,19 +9,11 @@ export type ProjectItem = {
   demoUrl?: string;
 };
 
-export const projects: ProjectItem[] = [
-  {
-    slug: "retro-portfolio",
-    title: "Retro Portfolio",
-    description: "Interactive portfolio with typing race and nostalgic UI.",
-    tech: ["Next.js", "TypeScript", "Tailwind", "Prisma"],
-    repoUrl: "https://github.com/",
-  },
-  {
-    slug: "typing-engine",
-    title: "Typing Engine",
-    description: "Reusable typing test logic with real-time WPM and accuracy tracking.",
-    tech: ["React", "Zustand", "Zod"],
-    repoUrl: "https://github.com/",
-  },
-];
+export const projects: ProjectItem[] = portfolio.projects.map((project) => ({
+  slug: project.slug,
+  title: project.name,
+  description: project.summary,
+  tech: project.technologies,
+  repoUrl: project.links.find((link) => link.kind === "github")?.href ?? "",
+  demoUrl: project.links.find((link) => link.kind === "live")?.href,
+}));

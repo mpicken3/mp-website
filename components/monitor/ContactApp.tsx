@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { portfolio } from "@/content/portfolio";
 
 export function ContactApp() {
   const [status, setStatus] = useState("");
@@ -29,6 +30,11 @@ export function ContactApp() {
   return (
     <div className="space-y-3 text-dark-brown">
       <h2 className="text-xl font-semibold">Contact</h2>
+      {portfolio.links.filter((link) => link.kind === "email" && !link.isPlaceholder).length === 0 ? (
+        <p className="text-xs">Contact links are not configured yet.</p>
+      ) : portfolio.links.filter((link) => link.kind === "email" && !link.isPlaceholder).map((link) => (
+        <a key={link.href} className="focus-ring block text-sm underline" href={link.href}>{link.label}</a>
+      ))}
       <form onSubmit={onSubmit} className="space-y-2">
         <input name="name" placeholder="Name" required className="focus-ring w-full rounded border border-dark-brown bg-paper-bg px-2 py-1 text-sm" />
         <input name="email" type="email" placeholder="Email" required className="focus-ring w-full rounded border border-dark-brown bg-paper-bg px-2 py-1 text-sm" />

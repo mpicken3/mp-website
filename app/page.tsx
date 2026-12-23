@@ -1,10 +1,11 @@
 import Link from "next/link";
 import RetroContainer from "@/components/layout/RetroContainer";
 import ViewModeToggle from "@/components/layout/ViewModeToggle";
+import { ResponsivePortfolioEntry } from "@/components/mobile/ResponsivePortfolioEntry";
 import { profile } from "@/lib/data/profile";
 
 export default function HomePage() {
-  return (
+  const desktop = (
     <div className="space-y-6">
       <ViewModeToggle />
       <RetroContainer>
@@ -23,4 +24,6 @@ export default function HomePage() {
       </RetroContainer>
     </div>
   );
+
+  return <ResponsivePortfolioEntry desktop={desktop} />;
 }

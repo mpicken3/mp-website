@@ -1,46 +1,85 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { RoundedBox } from "@react-three/drei";
+import { useSurfaceGrain } from "@/components/3d/environment/useSurfaceGrain";
 import * as THREE from "three";
+import { sceneConfig } from "@/components/3d/sceneConfig";
 import { registerInteractiveObject, unregisterInteractiveObject } from "@/components/3d/InteractionManager";
 
-export function Monitor() {
+interface MonitorProps {
+  onEnterRequested: () => void;
+}
+
+export function Monitor({ onEnterRequested }: MonitorProps) {
+  const { position, bodySize, bezel, screen, glass } = sceneConfig.monitor;
   const monitorRef = useRef<THREE.Group>(null);
   const [isHovered, setIsHovered] = useState(false);
 
-  const casingColor = isHovered ? "#FBF5DE" : "#F5F5DC";
+  const plastic = useSurfaceGrain(4, 4, "plaster");
+  const casingColor = isHovered ? "#EDEEE2" : "#D9DDCF";
 
   useEffect(() => {
     if (!monitorRef.current) return;
 
     registerInteractiveObject("monitor", monitorRef.current, {
+      onClick: onEnterRequested,
       onHover: () => setIsHovered(true),
       onHoverEnd: () => setIsHovered(false),
       tooltip: "Click to interact with monitor",
     });
     return () => unregisterInteractiveObject("monitor");
-  }, []);
+  }, [onEnterRequested]);
 
   return (
-    <group ref={monitorRef} position={[0, 1.2, -0.5]}>
-      <mesh castShadow receiveShadow>
-        <boxGeometry args={[0.45, 0.4, 0.4]} />
+    <group ref={monitorRef} position={position} scale={sceneConfig.monitor.scale}>
+      <RoundedBox args={bodySize} radius={0.022} smoothness={3} castShadow receiveShadow>
         <meshStandardMaterial
           color={casingColor}
-          roughness={0.7}
+          bumpMap={plastic}
+          bumpScale={0.0015}
+          roughness={0.78}
           metalness={0.1}
           emissive={isHovered ? "#2F2618" : "#000000"}
           emissiveIntensity={isHovered ? 0.12 : 0}
         />
+      </RoundedBox>
+
+      <RoundedBox position={[0, 0.005, -0.15]} args={[0.425, 0.365, 0.36]} radius={0.025} smoothness={3} castShadow receiveShadow>
+        <meshStandardMaterial color="#C9CBBB" roughness={0.82} bumpMap={plastic} bumpScale={0.0015} />
+      </RoundedBox>
+      <RoundedBox position={[0, -0.25, -0.015]} args={[0.43, 0.15, 0.4]} radius={0.012} smoothness={3} castShadow receiveShadow>
+        <meshStandardMaterial color={casingColor} roughness={0.8} bumpMap={plastic} bumpScale={0.0015} />
+      </RoundedBox>
+      <mesh position={[0, -0.19, 0.201]}>
+        <boxGeometry args={[0.405, 0.003, 0.002]} />
+        <meshStandardMaterial color="#827F70" roughness={0.9} />
+      </mesh>
+      <mesh position={[0.105, -0.25, 0.187]}>
+        <boxGeometry args={[0.14, 0.012, 0.005]} />
+        <meshStandardMaterial color="#494B42" roughness={0.9} />
+      </mesh>
+      <mesh position={[0.156, -0.274, 0.19]}>
+        <boxGeometry args={[0.025, 0.009, 0.006]} />
+        <meshStandardMaterial color="#A4A796" roughness={0.75} />
+      </mesh>
+      {Array.from({ length: 6 }, (_, i) => (
+        <mesh key={`speaker-${i}`} position={[-0.16 + i * 0.012, -0.258, 0.187]}>
+          <boxGeometry args={[0.003, 0.035, 0.003]} />
+          <meshStandardMaterial color="#767A6B" roughness={0.95} />
+        </mesh>
+      ))}
+      <mesh position={[0.183, -0.146, 0.213]}>
+        <sphereGeometry args={[0.0035, 8, 8]} />
+        <meshStandardMaterial color="#74A96B" emissive="#33FF33" emissiveIntensity={0.3} />
+      </mesh>
+      <mesh castShadow={false} receiveShadow position={[0, 0, bezel.z]}>
+        <boxGeometry args={bezel.size} />
+        <meshStandardMaterial color="#B4BFB1" roughness={0.6} metalness={0.08} />
       </mesh>
 
-      <mesh position={[0, 0, 0.195]}>
-        <boxGeometry args={[0.4, 0.32, 0.01]} />
-        <meshStandardMaterial color="#D8D8D8" roughness={0.6} metalness={0.08} />
-      </mesh>
-
-      <mesh position={[0, 0, 0.201]}>
-        <planeGeometry args={[0.36, 0.27]} />
+      <mesh castShadow={false} receiveShadow position={[0, 0, screen.z]}>
+        <planeGeometry args={screen.size} />
         <meshStandardMaterial
           color="#0D1014"
           roughness={0.1}
@@ -50,17 +89,17 @@ export function Monitor() {
         />
       </mesh>
 
-      <mesh position={[0, 0, 0.2]}>
-        <planeGeometry args={[0.355, 0.265]} />
+      <mesh castShadow={false} receiveShadow={false} position={[0, 0, glass.z]}>
+        <planeGeometry args={glass.size} />
         <meshStandardMaterial color="#111418" roughness={0.14} metalness={0.1} transparent opacity={0.92} />
       </mesh>
 
-      <mesh position={[-0.14, -0.145, 0.202]}>
+      <mesh castShadow={false} receiveShadow position={[-0.14, -0.145, 0.209]}>
         <boxGeometry args={[0.11, 0.025, 0.004]} />
         <meshStandardMaterial color="#D7D7C4" roughness={0.62} metalness={0.05} />
       </mesh>
 
-      <mesh position={[0.162, -0.146, 0.204]} rotation={[Math.PI / 2, 0, 0]}>
+      <mesh castShadow={false} receiveShadow position={[0.162, -0.146, 0.211]} rotation={[Math.PI / 2, 0, 0]}>
         <cylinderGeometry args={[0.011, 0.011, 0.01, 18]} />
         <meshStandardMaterial color="#6F726E" roughness={0.45} metalness={0.06} />
       </mesh>
@@ -70,7 +109,7 @@ export function Monitor() {
         return (
           <mesh key={`left-vent-${index}`} position={[-0.226, ventY, -0.02]} rotation={[0, Math.PI / 2, 0]}>
             <boxGeometry args={[0.14, 0.01, 0.003]} />
-            <meshStandardMaterial color="#CECEBC" roughness={0.78} metalness={0.03} />
+            <meshStandardMaterial color="#858B79" roughness={0.78} metalness={0.03} />
           </mesh>
         );
       })}
@@ -80,19 +119,19 @@ export function Monitor() {
         return (
           <mesh key={`right-vent-${index}`} position={[0.226, ventY, -0.02]} rotation={[0, Math.PI / 2, 0]}>
             <boxGeometry args={[0.14, 0.01, 0.003]} />
-            <meshStandardMaterial color="#CECEBC" roughness={0.78} metalness={0.03} />
+            <meshStandardMaterial color="#858B79" roughness={0.78} metalness={0.03} />
           </mesh>
         );
       })}
 
       <mesh castShadow receiveShadow position={[0, -0.25, -0.02]}>
         <boxGeometry args={[0.08, 0.15, 0.12]} />
-        <meshStandardMaterial color="#F5F5DC" roughness={0.7} metalness={0.08} />
+        <meshStandardMaterial color="#D9DDCF" roughness={0.7} metalness={0.08} />
       </mesh>
 
       <mesh castShadow receiveShadow position={[0, -0.35, -0.02]}>
         <boxGeometry args={[0.35, 0.03, 0.25]} />
-        <meshStandardMaterial color="#E8D5C4" roughness={0.7} metalness={0.06} />
+        <meshStandardMaterial color="#BDC6B7" roughness={0.7} metalness={0.06} />
       </mesh>
     </group>
   );

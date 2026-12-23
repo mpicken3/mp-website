@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import RetroContainer from "@/components/layout/RetroContainer";
+import { portfolio } from "@/content/portfolio";
 
 export default function ContactPage() {
   const [status, setStatus] = useState<string>("");
@@ -29,6 +30,14 @@ export default function ContactPage() {
   return (
     <RetroContainer>
       <h1 className="text-2xl font-semibold">Contact</h1>
+      <div className="mt-4 space-y-2">
+        {portfolio.links.filter((link) => link.kind === "email" && !link.isPlaceholder).map((link) => (
+          <a key={link.href} className="focus-ring block underline" href={link.href}>{link.label}</a>
+        ))}
+        {portfolio.links.filter((link) => link.kind === "email" && !link.isPlaceholder).length === 0 ? (
+          <p className="text-sm">Contact links are not configured yet.</p>
+        ) : null}
+      </div>
       <form onSubmit={onSubmit} className="mt-6 space-y-4">
         <input className="focus-ring w-full rounded border-2 border-dark-brown bg-paper-bg px-3 py-2" name="name" placeholder="Name" required />
         <input className="focus-ring w-full rounded border-2 border-dark-brown bg-paper-bg px-3 py-2" name="email" type="email" placeholder="Email" required />

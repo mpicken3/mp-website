@@ -1,19 +1,27 @@
 "use client";
 
+import { useTexture, RoundedBox } from "@react-three/drei";
+import { SRGBColorSpace } from "three";
+
 export function PhotoFrame() {
+  const photo = useTexture("/textures/desk-landscape.png");
+  photo.colorSpace = SRGBColorSpace;
   return (
-    <group position={[-0.68, 0.86, -0.62]} rotation-y={0.3}>
-      <mesh castShadow receiveShadow>
-        <boxGeometry args={[0.22, 0.16, 0.02]} />
-        <meshStandardMaterial color="#7C5A3A" roughness={0.75} />
-      </mesh>
+    <group position={[-0.64, 0.925, -0.48]} scale={1.15} rotation-y={0.46}>
+      <RoundedBox args={[0.22, 0.16, 0.02]} radius={0.005} smoothness={2} castShadow receiveShadow>
+        <meshStandardMaterial color="#7A5738" roughness={0.55} metalness={0.08} />
+      </RoundedBox>
       <mesh position={[0, 0, 0.012]}>
-        <planeGeometry args={[0.17, 0.12]} />
-        <meshStandardMaterial color="#DDE9F5" roughness={0.6} />
+        <planeGeometry args={[0.19, 0.135]} />
+        <meshStandardMaterial color="#E7DDC7" roughness={0.85} />
       </mesh>
-      <mesh position={[0, -0.09, -0.03]} rotation-x={-0.6}>
+      <mesh position={[0, 0, 0.013]}>
+        <planeGeometry args={[0.17, 0.1133]} />
+        <meshStandardMaterial map={photo} roughness={0.48} />
+      </mesh>
+      <mesh position={[0, -0.088, -0.045]} rotation-x={0.55}>
         <boxGeometry args={[0.03, 0.08, 0.01]} />
-        <meshStandardMaterial color="#6B4E33" roughness={0.8} />
+        <meshStandardMaterial color="#5C412B" roughness={0.62} metalness={0.06} />
       </mesh>
     </group>
   );

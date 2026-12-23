@@ -1,5 +1,5 @@
-import { Scene3D } from "@/components/3d/Scene";
+import { PortfolioExperience } from "@/components/experience/PortfolioExperience";
 
 export default function ScenePage() {
-  return <Scene3D />;
+  return <PortfolioExperience />;
 }

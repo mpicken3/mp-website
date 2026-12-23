@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { useCameraStore } from "@/lib/stores/cameraStore";
 import { useInteractionStore } from "@/lib/stores/interactionStore";
 
 type InteractiveHandlers = {
@@ -41,89 +40,72 @@ function findInteractiveId(intersectedObject: THREE.Object3D): string | null {
   return null;
 }
 
-export function InteractionManager() {
-  const { camera } = useThree();
-  const { isFocusMode, enterFocusMode, exitFocusMode } = useCameraStore();
+interface InteractionManagerProps {
+  enabled: boolean;
+}
+
+export function InteractionManager({ enabled }: InteractionManagerProps) {
+  const { camera, gl, scene } = useThree();
   const setCursor = useInteractionStore((state) => state.setCursor);
   const setHovered = useInteractionStore((state) => state.setHovered);
   const clearHovered = useInteractionStore((state) => state.clearHovered);
-  const [hoveredObject, setHoveredObject] = useState<string | null>(null);
 
   useEffect(() => {
-    if (isFocusMode) {
+    const canvas = gl.domElement;
+    const previousCursor = canvas.style.cursor;
+    let hovered: string | null = null;
+    const clear = () => {
+      if (hovered) interactiveObjects.get(hovered)?.onHoverEnd?.();
+      hovered = null;
       clearHovered();
-      return;
-    }
+      canvas.style.cursor = enabled ? "crosshair" : "default";
+    };
+    clear();
+    if (!enabled) return () => { canvas.style.cursor = previousCursor; };
 
     const raycaster = new THREE.Raycaster();
     const mouse = new THREE.Vector2();
-
-    const handleMouseMove = (event: MouseEvent) => {
-      setCursor(event.clientX, event.clientY);
-      mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
-      mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
-
+    const hit = (event: MouseEvent) => {
+      if (event.target !== canvas) return null;
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return null;
+      mouse.set(((event.clientX - rect.left) / rect.width) * 2 - 1,
+        -((event.clientY - rect.top) / rect.height) * 2 + 1);
+      camera.updateMatrixWorld();
       raycaster.setFromCamera(mouse, camera);
-
-      const meshes = Array.from(interactiveObjects.values()).map((item) => item.mesh);
-      const intersections = raycaster.intersectObjects(meshes, true);
-
-      if (intersections.length === 0) {
-        if (hoveredObject) {
-          interactiveObjects.get(hoveredObject)?.onHoverEnd?.();
-          setHoveredObject(null);
-        }
-        clearHovered();
-        document.body.style.cursor = "crosshair";
-        return;
+      const intersections = raycaster.intersectObjects(scene.children, true);
+      for (const intersection of intersections) {
+        const id = findInteractiveId(intersection.object);
+        if (id) return id;
       }
-
-      const nextHovered = findInteractiveId(intersections[0].object);
-
-      if (!nextHovered) return;
-
-      if (nextHovered !== hoveredObject) {
-        if (hoveredObject) {
-          interactiveObjects.get(hoveredObject)?.onHoverEnd?.();
-        }
-        setHoveredObject(nextHovered);
-        interactiveObjects.get(nextHovered)?.onHover?.();
-      }
-
-      const tooltip = interactiveObjects.get(nextHovered)?.tooltip ?? null;
-      setHovered(nextHovered, tooltip);
-
-      document.body.style.cursor = "pointer";
+      return null;
     };
-
-    const handleClick = () => {
-      if (!hoveredObject) return;
-      if (hoveredObject === "monitor") {
-        enterFocusMode();
+    const move = (event: PointerEvent) => {
+      setCursor(event.clientX, event.clientY);
+      const next = hit(event);
+      if (next !== hovered) {
+        if (hovered) interactiveObjects.get(hovered)?.onHoverEnd?.();
+        hovered = next;
+        if (next) interactiveObjects.get(next)?.onHover?.();
       }
-      interactiveObjects.get(hoveredObject)?.onClick?.();
+      setHovered(next, next ? interactiveObjects.get(next)?.tooltip ?? null : null);
+      canvas.style.cursor = next ? "pointer" : "crosshair";
     };
-
-    window.addEventListener("mousemove", handleMouseMove);
-    window.addEventListener("click", handleClick);
-
+    const click = (event: MouseEvent) => {
+      if (event.button !== 0) return;
+      const id = hit(event);
+      if (id) interactiveObjects.get(id)?.onClick?.();
+    };
+    canvas.addEventListener("pointermove", move);
+    canvas.addEventListener("pointerleave", clear);
+    canvas.addEventListener("click", click);
     return () => {
-      window.removeEventListener("mousemove", handleMouseMove);
-      window.removeEventListener("click", handleClick);
+      canvas.removeEventListener("pointermove", move);
+      canvas.removeEventListener("pointerleave", clear);
+      canvas.removeEventListener("click", click);
+      clear();
+      canvas.style.cursor = previousCursor;
     };
-  }, [camera, clearHovered, enterFocusMode, hoveredObject, isFocusMode, setCursor, setHovered]);
-
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && isFocusMode) {
-        exitFocusMode();
-        clearHovered();
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [clearHovered, exitFocusMode, isFocusMode]);
-
+  }, [camera, gl, scene, enabled, setCursor, setHovered, clearHovered]);
   return null;
 }

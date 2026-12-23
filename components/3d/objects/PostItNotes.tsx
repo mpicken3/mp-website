@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { sceneConfig } from "@/components/3d/sceneConfig";
 import * as THREE from "three";
 import { registerInteractiveObject, unregisterInteractiveObject } from "@/components/3d/InteractionManager";
 
@@ -21,13 +22,13 @@ export function PostItNotes() {
   }, []);
 
   return (
-    <group ref={notesRef} position={[-0.72, 1.1, -1.48]}>
-      <mesh rotation-y={0.18}>
-        <planeGeometry args={[0.12, 0.12]} />
+    <group ref={notesRef} position={[sceneConfig.monitor.position[0] - 0.07, sceneConfig.monitor.position[1] - 0.26, sceneConfig.monitor.surface.position[2] + 0.012]}>
+      <mesh rotation-z={0.06}>
+        <planeGeometry args={[0.075, 0.085]} />
         <meshStandardMaterial color={isHovered ? "#FFF4A8" : "#FFE97A"} />
       </mesh>
-      <mesh position={[0.14, -0.02, 0]} rotation-y={-0.16}>
-        <planeGeometry args={[0.1, 0.1]} />
+      <mesh position={[0.095, -0.006, 0.001]} rotation-z={-0.07}>
+        <planeGeometry args={[0.07, 0.08]} />
         <meshStandardMaterial color={isHovered ? "#CBE9FF" : "#BCE0FF"} />
       </mesh>
     </group>
